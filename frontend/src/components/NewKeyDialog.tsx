@@ -38,7 +38,7 @@ export default function NewKeyDialog({ machine, onClose, title }:
       onCancel={(e) => { if (!confirmed) e.preventDefault(); }}
       // Fermeture (bouton ou Échap après confirmation) : on prévient la page.
       onClose={onClose}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-slate-950/60"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-0 text-ink backdrop:bg-black/60"
     >
       <div className="space-y-4 p-6">
         <h2 id="new-key-title" className="text-lg font-semibold">{title ?? t("newKey.title", { name: machine.name })}</h2>

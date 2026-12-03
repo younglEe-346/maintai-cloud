@@ -37,7 +37,7 @@ export default function AlertsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-3xl">
-          <h1 className="text-2xl font-bold">{t("alerts.title")}</h1>
+          <h1 className="text-3xl font-semibold leading-tight">{t("alerts.title")}</h1>
           <p className="text-ink-muted">{t("alerts.intro")}</p>
         </div>
         <div className="flex items-center gap-3">
@@ -89,7 +89,7 @@ function AlertCard({ alert, machineName, onChanged }: { alert: Alert; machineNam
   ];
 
   return (
-    <article className={`rounded-lg border border-l-4 border-line bg-surface p-4 shadow-sm ${open ? "border-l-danger" : "border-l-warning"}`}>
+    <article className={`rounded-lg border border-l-4 border-line bg-surface p-5 ${open ? "border-l-danger" : "border-l-warning"}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold">{machineName}</h3>
@@ -191,7 +191,7 @@ function HistoryTable({ alerts, machineName }: { alerts: Alert[]; machineName: (
   const { t, formatDate, formatPercent } = useI18n();
   const cell = "px-4 py-2";
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface shadow-sm">
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-line text-ink-muted">
           <tr>

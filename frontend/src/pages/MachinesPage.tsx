@@ -40,7 +40,7 @@ export default function MachinesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">{t("machines.title")}</h1>
+        <h1 className="text-3xl font-semibold leading-tight">{t("machines.title")}</h1>
         <p className="text-ink-muted">{t("machines.intro")}</p>
         {org && (
           <p className="mt-1 text-sm text-ink-soft">
@@ -113,7 +113,7 @@ function AddMachineForm({ onCreated }: { onCreated: (m: MachineWithKey) => void 
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-3 rounded-lg border border-line bg-surface p-4 shadow-sm">
+    <form onSubmit={submit} noValidate className="space-y-3 rounded-lg border border-line bg-surface p-4">
       <h2 className="text-lg font-semibold">{t("machines.addTitle")}</h2>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <div className="flex-1">
@@ -133,7 +133,7 @@ function MachineTable({ machines }: { machines: Machine[] }) {
   const { t, formatDate } = useI18n();
   return (
     <div className="space-y-2">
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface shadow-sm">
+      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-line text-ink-muted">
             <tr>

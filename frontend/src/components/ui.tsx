@@ -27,7 +27,7 @@ export function Button({ variant = "primary", className = "", type = "button", .
 
 /** Classes communes aux champs (input, select, textarea). */
 export function inputClass(error?: boolean): string {
-  return `block w-full rounded-md border bg-surface px-3 py-2 text-sm text-ink shadow-sm placeholder:text-ink-faint focus:outline-none focus:ring-2 disabled:bg-surface-2 disabled:text-ink-muted ${
+  return `block w-full rounded-md border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 disabled:bg-surface-2 disabled:text-ink-muted ${
     error ? "border-danger focus:ring-danger-line" : "border-line-strong focus:ring-ring"}`;
 }
 
@@ -114,7 +114,13 @@ const BADGE_STYLES: Record<Tone | "neutral", string> = {
 
 /** Petite pastille (« Active », « Ouverte », « Pro »…). */
 export function Badge({ tone = "neutral", children }: { tone?: Tone | "neutral"; children: ReactNode }) {
-  return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${BADGE_STYLES[tone]}`}>{children}</span>;
+  // Le petit point reprend la couleur du texte : l'état ne repose jamais sur la couleur seule.
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium ${BADGE_STYLES[tone]}`}>
+      {tone !== "neutral" && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />}
+      {children}
+    </span>
+  );
 }
 
 export function Spinner({ label }: { label?: string }) {
@@ -130,7 +136,7 @@ export function Spinner({ label }: { label?: string }) {
 /** Carte blanche (gris foncé en mode sombre) qui regroupe un bloc de l'écran. */
 export function Card({ children, className = "", as: Tag = "section" }:
   { children: ReactNode; className?: string; as?: "section" | "div" | "article" | "form" }) {
-  return <Tag className={`rounded-lg border border-line bg-surface p-4 shadow-sm ${className}`}>{children}</Tag>;
+  return <Tag className={`rounded-lg border border-line bg-surface p-5 ${className}`}>{children}</Tag>;
 }
 
 /** Écran (ou liste) vide : on explique pourquoi et quoi faire. */
@@ -149,8 +155,8 @@ export function PageHeader({ title, intro, actions, children }:
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="max-w-3xl">
-        <h1 className="text-2xl font-bold">{title}</h1>
-        {intro && <p className="text-ink-muted">{intro}</p>}
+        <h1 className="text-3xl font-semibold leading-tight">{title}</h1>
+        {intro && <p className="mt-1 text-ink-muted">{intro}</p>}
         {children}
       </div>
       {actions && <div className="flex items-center gap-3">{actions}</div>}
@@ -164,18 +170,18 @@ export function Meter({ value, max, label }: { value: number; max: number; label
   const color = ratio >= 1 ? "bg-danger" : ratio >= 0.8 ? "bg-warning" : "bg-accent";
   return (
     <div role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}
-      className="h-2 w-full rounded bg-track">
-      <div className={`h-2 rounded ${color}`} style={{ width: `${Math.max(ratio * 100, value > 0 ? 2 : 0)}%` }} />
+      className="h-1.5 w-full overflow-hidden rounded-sm bg-track">
+      <div className={`risk-fill h-1.5 ${color}`} style={{ width: `${Math.max(ratio * 100, value > 0 ? 2 : 0)}%` }} />
     </div>
   );
 }
 
 /** Classes partagées par les tableaux. */
 export const table = {
-  wrap: "overflow-x-auto rounded-lg border border-line bg-surface shadow-sm",
+  wrap: "overflow-x-auto rounded-lg border border-line bg-surface",
   table: "w-full text-left text-sm",
-  head: "border-b border-line text-ink-muted",
-  th: "px-4 py-2 font-medium",
-  row: "border-b border-line last:border-0",
-  td: "px-4 py-2",
+  head: "border-b border-line-strong bg-surface-2 text-ink-muted",
+  th: "px-4 py-2.5 text-sm font-semibold",
+  row: "border-b border-line last:border-0 hover:bg-surface-2/60",
+  td: "px-4 py-3",
 };

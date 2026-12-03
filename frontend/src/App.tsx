@@ -3,7 +3,9 @@ import { useState } from "react";
 import { useAuth } from "./auth";
 import { useI18n, type TranslationKey } from "./i18n";
 import { hrefFor, menuPage, useRoute, type Route } from "./router";
+import { BellRing, Cpu, LogOut, SlidersHorizontal, Users, type LucideIcon } from "lucide-react";
 import { Button, ErrorBox, Notice, Spinner } from "./components/ui";
+import Brand from "./components/Brand";
 import ThemeToggle from "./components/ThemeToggle";
 import AuthPage from "./pages/AuthPage";
 import AlertsPage from "./pages/AlertsPage";
@@ -15,11 +17,11 @@ import AdminPage from "./pages/AdminPage";
 import AcceptInvitationPage, { clearInvitationFromUrl, readInvitationToken } from "./pages/AcceptInvitationPage";
 
 // Menu principal (les six écrans demandés ; le détail d'une machine s'ouvre depuis « Machines »).
-const MENU: { route: Route; label: TranslationKey }[] = [
-  { route: { page: "machines" }, label: "nav.machines" },
-  { route: { page: "alerts" }, label: "nav.alerts" },
-  { route: { page: "settings" }, label: "nav.settings" },
-  { route: { page: "team" }, label: "nav.team" },
+const MENU: { route: Route; label: TranslationKey; icon: LucideIcon }[] = [
+  { route: { page: "machines" }, label: "nav.machines", icon: Cpu },
+  { route: { page: "alerts" }, label: "nav.alerts", icon: BellRing },
+  { route: { page: "settings" }, label: "nav.settings", icon: SlidersHorizontal },
+  { route: { page: "team" }, label: "nav.team", icon: Users },
 ];
 
 function LangSwitch() {
@@ -89,43 +91,60 @@ export default function App() {
     );
   }
 
+  const current = menuPage(route);
+  const pageKey = route.page === "machine" ? `machine-${route.id}` : route.page;
+
   return (
     <div className="min-h-screen">
+      {/* Barre du haut : plaque de la marque, écrans, puis qui est connecté */}
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span className="font-bold">{t("app.name")}</span>
-            {me.organization && (
-              <nav aria-label={t("nav.label")} className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                {MENU.map((item) => (
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 md:px-8">
+          <Brand />
+
+          {me.organization && (
+            <nav aria-label={t("nav.label")} className="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto md:overflow-visible">
+              {MENU.map((item) => {
+                const active = current === item.route.page;
+                const Icon = item.icon;
+                return (
                   <a key={item.route.page} href={hrefFor(item.route)}
-                    aria-current={menuPage(route) === item.route.page ? "page" : undefined}
-                    className={menuPage(route) === item.route.page
-                      ? "font-semibold text-accent-ink" : "text-ink-soft hover:text-ink"}>
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-2 whitespace-nowrap rounded-md border-b-2 px-3 py-2 text-sm ${
+                      active ? "border-brand bg-surface-2 font-bold text-ink"
+                        : "border-transparent text-ink-soft hover:bg-surface-2 hover:text-ink"}`}>
+                    <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
                     {t(item.label)}
                   </a>
-                ))}
-              </nav>
-            )}
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-ink-muted md:inline">
-              {me.organization
-                ? t("header.org", { org: me.organization.name, role: t(`role.${me.role}`) })
-                : me.is_superadmin && t("admin.signedInAs")}
-            </span>
+                );
+              })}
+            </nav>
+          )}
+
+          <div className="ml-auto flex items-center gap-3">
+            <div className="hidden text-right leading-tight lg:block">
+              <p className="max-w-[14rem] truncate text-sm font-bold">{me.organization ? me.organization.name : t("admin.signedInAs")}</p>
+              <p className="max-w-[14rem] truncate text-xs text-ink-muted">
+                {me.organization ? `${t(`role.${me.role}`)} · ` : ""}{me.full_name}
+              </p>
+            </div>
             <Preferences />
-            <Button variant="secondary" onClick={logout}>{t("auth.logout")}</Button>
+            <Button variant="secondary" className="flex items-center gap-2" onClick={logout}>
+              <LogOut aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              <span className="hidden sm:inline">{t("auth.logout")}</span>
+            </Button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">
-        {me.organization ? <Page route={route} /> : me.is_superadmin ? <AdminPage /> : (
-          <Notice tone="warning">
-            <p className="font-medium">{t("home.superadminTitle")}</p>
-            <p>{t("home.superadminText")}</p>
-          </Notice>
-        )}
+
+      <main className="min-w-0 px-4 py-8 md:px-8 md:py-10">
+        <div key={pageKey} className="page-enter mx-auto max-w-6xl">
+          {me.organization ? <Page route={route} /> : me.is_superadmin ? <AdminPage /> : (
+            <Notice tone="warning">
+              <p className="font-medium">{t("home.superadminTitle")}</p>
+              <p>{t("home.superadminText")}</p>
+            </Notice>
+          )}
+        </div>
       </main>
     </div>
   );

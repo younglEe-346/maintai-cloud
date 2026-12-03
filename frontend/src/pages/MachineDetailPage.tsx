@@ -62,9 +62,9 @@ export default function MachineDetailPage({ id }: { id: string }) {
     <div className="space-y-6">
       {back}
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="text-2xl font-bold">{machine.name}</h1>
+        <h1 className="text-3xl font-semibold leading-tight">{machine.name}</h1>
         <Badge tone={machine.status === "ACTIVE" ? "success" : "neutral"}>{t(`status.${machine.status}`)}</Badge>
-        <code className="text-xs text-ink-muted">{t("detail.keyPrefix", { prefix: machine.api_key_prefix })}</code>
+        <code className="num text-xs text-ink-muted">{t("detail.keyPrefix", { prefix: machine.api_key_prefix })}</code>
       </div>
 
       {machine.status === "ARCHIVED" ? <Notice tone="warning">{t("manage.archivedNotice")}</Notice>
@@ -80,7 +80,7 @@ export default function MachineDetailPage({ id }: { id: string }) {
         <EmptyState title={t("detail.emptyTitle")}>{t("detail.emptyText")}</EmptyState>
       ) : (
         <>
-          <section className="space-y-2 rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <section className="space-y-2 rounded-lg border border-line bg-surface p-4">
             <h2 className="text-lg font-semibold">{t("detail.chartTitle", { n: String(scored.length) })}</h2>
             <p className="text-sm text-ink-muted">{t("detail.chartHelp")}</p>
             <RiskChart
@@ -159,12 +159,19 @@ function MeasureNav({ index, count, measure, onSelect }:
 function RiskSummary({ prediction: p }: { prediction: Prediction }) {
   const { t, formatPercent } = useI18n();
   return (
-    <section className={`rounded-lg border-l-4 bg-surface p-4 shadow ${p.decision ? "border-l-danger" : "border-l-success"}`}>
-      <p className="text-xs text-ink-muted">{t("detail.risk")}</p>
-      <p className={`text-3xl font-bold ${p.decision ? "text-danger-ink" : "text-success-ink"}`}>{formatPercent(p.risk_score)}</p>
-      <p className="text-sm">{t(p.decision ? "detail.above" : "detail.below", { threshold: formatPercent(p.threshold) })}</p>
-      {p.explanation && <p className="mt-2 text-sm text-ink-soft">{t("alerts.details")} {p.explanation}</p>}
-      <p className="mt-1 text-xs text-ink-faint">{t("detail.model", { version: p.model_version })}</p>
+    <section className={`grid gap-4 rounded-lg border bg-surface p-6 md:grid-cols-[auto_1fr] md:items-end md:gap-10 ${
+      p.decision ? "border-danger-line" : "border-line"}`}>
+      <div className="dimension">
+        <p className="eyebrow">{t("detail.risk")}</p>
+        <p className={`num mt-1 text-6xl font-medium leading-none ${p.decision ? "text-danger-ink" : "text-success-ink"}`}>
+          {formatPercent(p.risk_score)}
+        </p>
+      </div>
+      <div className="space-y-1">
+        <p className="text-sm font-medium">{t(p.decision ? "detail.above" : "detail.below", { threshold: formatPercent(p.threshold) })}</p>
+        {p.explanation && <p className="text-sm text-ink-soft">{t("alerts.details")} {p.explanation}</p>}
+        <p className="num text-xs text-ink-faint">{t("detail.model", { version: p.model_version })}</p>
+      </div>
     </section>
   );
 }
@@ -174,7 +181,7 @@ function ModesPanel({ prediction: p }: { prediction: Prediction }) {
   const probs = Object.entries(p.mode_probabilities ?? {}) as [FailureMode, number][];
   probs.sort((a, b) => b[1] - a[1]);
   return (
-    <section className="space-y-3 rounded-lg border border-line bg-surface p-4 shadow-sm">
+    <section className="space-y-3 rounded-lg border border-line bg-surface p-4">
       <h2 className="text-lg font-semibold">{t("detail.modeTitle")}</h2>
       <p className="text-base font-semibold">{p.probable_mode ? t(`mode.${p.probable_mode}`) : t("detail.modeNone")}</p>
       {probs.length === 0 ? <p className="text-sm text-ink-muted">{t("detail.modesUnavailable")}</p> : (
@@ -208,7 +215,7 @@ function ContributionsPanel({ measure }: { measure: Scored }) {
   const p = measure.prediction;
   if (!p.contributions) {
     return (
-      <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+      <section className="rounded-lg border border-line bg-surface p-4">
         <h2 className="text-lg font-semibold">{t("detail.contribTitle")}</h2>
         <p className="text-sm text-ink-muted">{t("detail.contribUnavailable")}</p>
       </section>
@@ -220,7 +227,7 @@ function ContributionsPanel({ measure }: { measure: Scored }) {
   const rows = [...SENSORS].sort((a, b) => Math.abs(p.contributions![b]) - Math.abs(p.contributions![a]));
 
   return (
-    <section className="space-y-3 rounded-lg border border-line bg-surface p-4 shadow-sm">
+    <section className="space-y-3 rounded-lg border border-line bg-surface p-4">
       <h2 className="text-lg font-semibold">{t("detail.contribTitle")}</h2>
       {p.base_risk != null && (
         <p className="text-sm text-ink-muted">

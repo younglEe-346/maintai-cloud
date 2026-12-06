@@ -51,7 +51,7 @@ services:
       - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/maintai_db
       - REDIS_URL=redis://redis:6379/0
       - SECRET_KEY=${SECRET_KEY:-dev-only-change-me}   # à définir dans .env en production
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:8501,http://localhost:5173}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173}
       - SMTP_HOST=mailpit
       - SMTP_PORT=1025
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}   # liens d'invitation : front-end React
@@ -84,19 +84,6 @@ services:
       migrate:
         condition: service_completed_successfully
       redis:
-        condition: service_started
-
-  # Tableau de bord : http://localhost:8501 (ne parle qu'à l'API)
-  dashboard:
-    build: .
-    container_name: maintai_dashboard
-    command: streamlit run app_frontend.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
-    ports:
-      - "8501:8501"
-    environment:
-      - API_BASE_URL=http://api:8000/api/v1
-    depends_on:
-      api:
         condition: service_started
 
   # Entraînement du modèle : docker compose run --rm trainer

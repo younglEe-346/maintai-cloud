@@ -6,14 +6,18 @@ REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 #   python -c "import secrets; print(secrets.token_urlsafe(48))"
 DEV_SECRET_KEY = "dev-only-change-me"
 SECRET_KEY = os.getenv("SECRET_KEY") or DEV_SECRET_KEY
-if SECRET_KEY == DEV_SECRET_KEY:
+# APP_ENV=production : l'API refuse de démarrer avec une clé de développement ou trop courte.
+APP_ENV = os.getenv("APP_ENV", "development")
+if SECRET_KEY == DEV_SECRET_KEY or SECRET_KEY.startswith("remplacer-par") or len(SECRET_KEY) < 32:
+    if APP_ENV == "production":
+        raise RuntimeError("SECRET_KEY absente, d'exemple ou trop courte (32 caractères minimum) : refus de démarrer en production")
     import warnings
     warnings.warn("SECRET_KEY non définie : clé de développement utilisée (à changer en production)")
 
 # Sites web autorisés à appeler l'API depuis un navigateur (CORS), séparés par des virgules.
-# Par défaut : le tableau de bord Streamlit (8501) et le front-end React lancé par Vite (5173).
+# Par défaut : le front-end React lancé par Vite (5173).
 # Jamais "*" : une adresse précise par site.
-ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:8501,http://localhost:5173").split(",")
+ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
                    if o.strip() and o.strip() != "*"]
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24

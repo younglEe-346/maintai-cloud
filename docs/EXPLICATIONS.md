@@ -21,7 +21,7 @@ chaque décision au technicien.
                                          Worker Celery : modèle IA → prédictions,
                                          modes de panne, contributions, alertes
                                                               │
- Tableau de bord Streamlit ◄──── API (JWT) ◄──────────────────┘
+ Front-end React ◄──────────── API (JWT) ◄──────────────────────┘
 ```
 
 | Service Docker | Rôle |
@@ -32,7 +32,6 @@ chaque décision au technicien.
 | `api` | API REST FastAPI (documentation interactive : http://localhost:8000/docs) |
 | `mailpit` | faux serveur mail de développement (e-mails visibles sur http://localhost:8025) |
 | `worker` | worker Celery : calcule le risque, gère les alertes, réentraîne les modèles Pro |
-| `dashboard` | tableau de bord Streamlit : http://localhost:8501 |
 | `trainer` | (à la demande) entraîne le modèle commun : `docker compose run --rm trainer` |
 
 **Pourquoi un worker séparé ?** Calculer le risque prend du temps (modèle + explications).
@@ -381,8 +380,7 @@ ni retiré : une usine a toujours un propriétaire.)
    En base on ne stocke que son **empreinte SHA-256** : quelqu'un qui lirait la base ne
    pourrait pas utiliser les invitations.
 2. Un e-mail part avec le lien `http://localhost:5173/?invitation=<jeton>` (valable 7 jours) :
-   il ouvre le front-end React (variable `FRONTEND_URL` ; le tableau de bord Streamlit sait
-   aussi accepter ce lien si on remet `FRONTEND_URL=http://localhost:8501`).
+   il ouvre le front-end React (variable `FRONTEND_URL`).
    En développement, **Mailpit** reçoit l'e-mail : on le lit sur http://localhost:8025.
 3. Le collègue ouvre le lien ; `GET /auth/invitations/{jeton}` affiche l'usine et le rôle.
 4. `POST /auth/accept-invitation {"token", "full_name", "password"}` crée son compte.
@@ -765,53 +763,12 @@ voit que ses machines.
 
 ---
 
-## 12. Tableau de bord (Streamlit)
+## 12. Front-end React (interface JavaScript)
 
 ### 12.1 À quoi ça sert
-L'interface des utilisateurs : http://localhost:8501 (service Docker `dashboard`).
-
-### 12.2 Ce qu'on y trouve
-| Écran | Pour qui | Contenu |
-|---|---|---|
-| Connexion / inscription | tout le monde | se connecter, inscrire son usine ; le lien d'invitation (`?invitation=…`) ouvre le formulaire d'acceptation |
-| 🚨 Alertes | tous | alertes actives **rafraîchies toutes les 5 s**, risque max, mode probable, explication, bouton **Acquitter** ; historique |
-| 🏭 Machines | tous (gestion : responsables) | liste, courbe du **risque et du seuil**, courbes des mesures, mesures à risque avec leur explication ; déclarer une machine (clé montrée une fois), remplacer / révoquer la clé, archiver |
-| 🎚️ Coûts et seuils | tous (modification : responsables) | curseur du ratio de coût avec **aperçu immédiat** du seuil, des pannes détectées et des fausses alertes ; réglages d'hystérésis |
-| 👥 Équipe | tous (gestion : responsables) | membres, invitations, changement de rôle, retrait |
-| 💳 Abonnement, IA, export | tous | consommation du plan, changement de plan (propriétaire), modèle utilisé, **réentraînement** (Pro), **export CSV** (Pro), quarantaine |
-| Super-administrateur | équipe MaintAI | tableau des usines, changement de plan, état des workers |
-
-### 12.3 Pourquoi ces choix
-- **Le tableau de bord ne parle qu'à l'API**, comme n'importe quel client : il n'a aucun
-  accès direct à la base. Toutes les règles (rôles, plans, isolation) sont appliquées
-  par l'API ; un bouton caché dans l'interface n'est jamais la seule protection.
-- **Streamlit** : une interface complète en Python, sans HTML ni JavaScript, adaptée à
-  un projet de data science.
-- **`st.fragment(run_every=5)`** : seule la zone des alertes se rafraîchit, pas toute la page.
-- **Export généré à la demande** : sinon chaque affichage de la page téléchargerait toutes
-  les données.
-
-### 12.4 Vérification
-- Test automatique `tests/test_dashboard.py` : la page se charge sans erreur (outil
-  officiel `streamlit.testing.v1.AppTest`, sans navigateur).
-- Vérifié contre la vraie API avec le même outil : connexion d'un propriétaire Pro (5
-  onglets, seuil 2,2 %, 3/50 machines, aucune erreur), du super-administrateur (usines,
-  workers) et message clair pour un mauvais mot de passe.
-
-### 12.5 Fichiers
-| Fichier | Rôle |
-|---|---|
-| `app_frontend.py` | tout le tableau de bord |
-| `tests/test_dashboard.py` | test de chargement |
-
----
-
-## 12 bis. Front-end React (interface JavaScript)
-
-### 12 bis.1 À quoi ça sert
-Une deuxième interface, demandée en JavaScript : une **application web React** qui
-s'ouvre dans le navigateur (http://localhost:5173). Elle utilise **la même API** que le
-tableau de bord Streamlit : elle n'a aucun accès direct à la base, toutes les règles
+L'interface des utilisateurs : une **application web React** qui
+s'ouvre dans le navigateur (http://localhost:5173). Elle ne parle qu'à l'API :
+elle n'a aucun accès direct à la base, toutes les règles
 (rôles, plans, isolation des usines) restent appliquées par l'API.
 
 Elle a été construite **un écran à la fois** (un commit par écran) :
@@ -829,7 +786,7 @@ Elle a été construite **un écran à la fois** (un commit par écran) :
 | + | Écran du super-administrateur : usines et workers | ✅ fait |
 | + | Mode sombre (bouton lune / soleil) | ✅ fait |
 
-### 12 bis.2 Les outils, expliqués simplement
+### 12.2 Les outils, expliqués simplement
 | Outil | Rôle, en une phrase |
 |---|---|
 | **React** | découpe l'écran en *composants* (un formulaire, un bouton…) qui se redessinent tout seuls quand leurs données changent |
@@ -842,7 +799,7 @@ client HTTP. `fetch` (intégré au navigateur) suffit pour appeler l'API, et un 
 dictionnaire suffit pour deux langues. Moins de dépendances = moins de choses à
 comprendre, à mettre à jour et à sécuriser.
 
-### 12 bis.3 Lancer le front-end
+### 12.3 Lancer le front-end
 Prérequis : Node.js 20 ou plus, et l'API lancée (`docker compose up -d`).
 ```
 cd frontend
@@ -856,7 +813,7 @@ et le relancer.
 L'adresse de l'API est `http://localhost:8000/api/v1` par défaut ; pour la changer,
 copier `frontend/.env.example` en `frontend/.env` et modifier `VITE_API_URL`.
 
-### 12 bis.4 Comment ça fonctionne
+### 12.4 Comment ça fonctionne
 **Connexion (étape 1).**
 1. L'utilisateur remplit le formulaire. Le navigateur vérifie d'abord les règles simples
    (e-mail valide, mot de passe de 8 caractères, nom d'usine de 2 à 100 caractères) :
@@ -1031,7 +988,7 @@ le jeton.
 le seuil, le mode probable et les contributions. Il renvoie maintenant aussi ce que le
 worker avait déjà calculé et gardé en base : `mode_probabilities` (probabilité de chaque
 mode), `flagged_modes`, `base_risk` (risque d'une machine normale) et `reference`
-(valeurs normales). Rien n'est retiré : le tableau de bord Streamlit marche toujours.
+(valeurs normales). Rien n'est retiré.
 
 **Navigation sans bibliothèque.** L'écran affiché est écrit après le `#` de l'adresse
 (`#/machines`). `src/router.ts` (30 lignes) lit ce `#` et écoute ses changements : le
@@ -1057,13 +1014,13 @@ les autres sont affichés tels quels.
 **CORS.** Un navigateur refuse qu'une page de `localhost:5173` lise les réponses de
 `localhost:8000` (autre port = autre *origine*), sauf si l'API l'autorise. L'API autorise
 **seulement** les adresses listées dans `ALLOWED_ORIGINS` (par défaut
-`http://localhost:8501,http://localhost:5173`), jamais `*`. Elle n'accepte aussi que
+`http://localhost:5173`), jamais `*`. Elle n'accepte aussi que
 les méthodes utilisées (GET, POST, PUT, PATCH, DELETE) et deux en-têtes
 (`Authorization`, `Content-Type`), et **pas de cookies** : le jeton voyage dans
 l'en-tête. Vite est réglé sur ce port précis (`strictPort`) : s'il est déjà pris, Vite
 s'arrête au lieu de prendre un autre port que l'API refuserait.
 
-### 12 bis.5 Pourquoi ces choix
+### 12.5 Pourquoi ces choix
 - **Le jeton dans `localStorage`** : simple, et la session survit au rechargement. Le
   risque connu : un script malveillant injecté dans la page pourrait le lire (attaque
   *XSS*). React échappe tout le texte affiché et on n'insère jamais de HTML brut, ce
@@ -1080,12 +1037,11 @@ s'arrête au lieu de prendre un autre port que l'API refuserait.
   à modifier pour changer une couleur, et un nouvel écran est sombre « gratuitement ».
 - **Actions en deux clics** (`ConfirmAction`) plutôt que `window.confirm` : le texte
   d'explication est traduit, stylé, et l'erreur de l'API s'affiche au même endroit.
-- **Liens d'invitation vers le front-end React** (`FRONTEND_URL=http://localhost:5173`) :
-  le tableau de bord Streamlit sait toujours accepter le même lien si on remet 8501.
+- **Liens d'invitation vers le front-end React** (`FRONTEND_URL=http://localhost:5173`).
 - **Les boutons cachés ne sont qu'un confort** : un membre ne voit pas « Inviter », mais
   c'est l'API qui refuse vraiment (403). Le front-end n'est jamais la sécurité.
 
-### 12 bis.6 Vérification
+### 12.6 Vérification
 - `npm run build` : TypeScript vérifie tout le code, puis Vite fabrique la version finale.
 - Test de l'API `tests/test_securite.py::test_cors_autorise_le_front_end_react` : le
   front-end est autorisé, un en-tête inconnu est refusé, pas de cookies.
@@ -1127,7 +1083,7 @@ npm run build         # vérifie TypeScript puis génère la version de producti
 
 Avant de proposer une modification, il est recommandé d'exécuter ces trois commandes. Les tests Python du back-end restent indépendants et se lancent séparément avec `pytest`.
 
-### 12 bis.7 Fichiers
+### 12.7 Fichiers
 | Fichier | Rôle |
 |---|---|
 | `frontend/package.json` | dépendances et commandes (`dev`, `build`) |
@@ -1187,7 +1143,6 @@ s'exécutent directement dans le processus de test. Les mesures envoyées sont d
 | Super-administrateur : usines et workers | `test_superadmin.py` (6) |
 | Simulateur multi-usines | `test_simulateur.py` (4) |
 | Une usine ne voit jamais les données d'une autre | `test_securite.py` (5) + un test d'isolation dans presque chaque fichier |
-| Tableau de bord | `test_dashboard.py` (1) |
 
 ### 13.3 Sécurité : ce qui est en place
 | Risque | Protection |
@@ -1196,7 +1151,7 @@ s'exécutent directement dans le processus de test. Les mesures envoyées sont d
 | Vol de la base | mots de passe **bcrypt** ; clés d'API et jetons d'invitation stockés en **SHA-256** uniquement |
 | Jeton falsifié ou expiré | JWT signé avec `SECRET_KEY`, durée limitée (24 h) ; 401 (testé) |
 | Action non autorisée | rôle vérifié par l'API sur chaque route (403), pas seulement caché dans l'interface |
-| Clé secrète dans le code | `SECRET_KEY` lue dans l'environnement (fichier `.env`, jamais commité) ; avertissement si la clé de développement est utilisée |
+| Clé secrète dans le code | `SECRET_KEY` lue dans l'environnement (fichier `.env`, jamais commité) ; avertissement si la clé de développement est utilisée ; avec `APP_ENV=production`, l'API **refuse de démarrer** si la clé est absente, d'exemple ou de moins de 32 caractères (testé) |
 | Site web malveillant qui appelle l'API | **CORS** limité à `ALLOWED_ORIGINS` (tableau de bord et front-end React, adresses précises) au lieu de `*`, méthodes et en-têtes listés, pas de cookies (testé) |
 | Données absurdes ou attaque par gros lots | validation, bornes physiques, 1 000 mesures maximum par lot, quotas par plan |
 

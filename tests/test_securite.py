@@ -79,7 +79,7 @@ def test_mot_de_passe_hache_avec_bcrypt(client):
 def test_cors_limite_aux_sites_autorises(client):
     def preflight(origin):
         return client.options(f"{API}/machines", headers={"Origin": origin, "Access-Control-Request-Method": "GET"})
-    assert preflight("http://localhost:8501").headers.get("access-control-allow-origin") == "http://localhost:8501"
+    assert preflight("http://localhost:5173").headers.get("access-control-allow-origin") == "http://localhost:5173"
     assert "access-control-allow-origin" not in preflight("https://site-malveillant.example").headers
 
 
@@ -97,3 +97,19 @@ def test_cors_autorise_le_front_end_react(client):
         "Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET",
         "Access-Control-Request-Headers": "x-en-tete-inconnu"})
     assert r.status_code == 400
+
+
+def test_production_refuse_une_cle_faible():
+    """Avec APP_ENV=production, une clé de développement, d'exemple ou trop courte empêche le démarrage."""
+    import os, subprocess, sys
+    def lance(cle, env="production"):
+        e = {**os.environ, "APP_ENV": env}
+        e.pop("SECRET_KEY", None)
+        if cle is not None:
+            e["SECRET_KEY"] = cle
+        return subprocess.run([sys.executable, "-c", "import app.config"], env=e, capture_output=True, text=True)
+    for faible in (None, "dev-only-change-me", "remplacer-par-une-longue-cle-aleatoire", "trop-courte"):
+        r = lance(faible)
+        assert r.returncode != 0 and "SECRET_KEY" in r.stderr
+    assert lance("x" * 48).returncode == 0
+    assert lance(None, env="development").returncode == 0   # en développement : seulement un avertissement

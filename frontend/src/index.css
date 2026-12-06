@@ -1,16 +1,31 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Thème clair / sombre
-   Les écrans n'utilisent PAS directement « slate-200 » ou « red-50 » : ils utilisent
-   des couleurs qui ont un SENS (fond de page, carte, texte discret, danger…).
-   Chaque couleur est une variable CSS, définie deux fois : une valeur pour le thème
-   clair (:root) et une pour le thème sombre (.dark sur <html>). Changer de thème =
-   ajouter ou retirer la classe « dark » ; aucun composant n'a besoin de le savoir.
+   Identité visuelle « SaaS clair » (voir DESIGN.md à la racine du projet)
+
+   - Fond gris très clair, cartes blanches arrondies, un seul accent bleu vif.
+   - Le bouton principal est BLEU : action = bleu. Le rouge, l'ambre et le vert ne
+     veulent dire qu'une chose : l'état d'une machine.
+   - Une seule famille de texte (Geist), chiffres en JetBrains Mono.
+
+   Les écrans utilisent des couleurs qui ont un SENS (fond de page, carte, texte discret,
+   danger…), jamais « slate-200 » ou « red-50 ». Chaque couleur est une variable CSS,
+   définie deux fois : thème clair (:root) et thème sombre (.dark sur <html>).
    --------------------------------------------------------------------------- */
 
 /* Variante dark: pilotée par la classe .dark (et non seulement par le réglage du système). */
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Coins francs, comme un cadre de plan */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+}
 
 /* Déclare les couleurs pour Tailwind : bg-surface, text-ink-muted, border-line, fill-danger… */
 @theme inline {
@@ -31,6 +46,12 @@
   --color-accent-muted: var(--accent-muted);
   --color-on-accent: var(--on-accent);
   --color-ring: var(--ring);
+  --color-brand: var(--brand);
+
+  /* Panneau bleu de la page de connexion : identique dans les deux thèmes */
+  --color-panel: #101828;
+  --color-on-panel: #f2f4f7;
+  --color-brand-on-panel: #84a9ff;
 
   --color-danger: var(--danger);
   --color-danger-ink: var(--danger-ink);
@@ -49,90 +70,137 @@
   --color-info-line: var(--info-line);
 }
 
-/* Thème clair (par défaut) */
+/* Thème clair (par défaut) : calque de dessin, encre bleu-noir */
 :root {
-  color-scheme: light;          /* cases à cocher, barres de défilement… en clair */
-  --canvas: #f8fafc;            /* fond de la page */
-  --surface: #ffffff;           /* cartes, tableaux, champs */
-  --surface-2: #f1f5f9;         /* zone discrète dans une carte */
-  --ink: #0f172a;               /* texte principal */
-  --ink-soft: #334155;          /* texte courant secondaire */
-  --ink-muted: #64748b;         /* aides, légendes */
-  --ink-faint: #94a3b8;         /* texte désactivé */
-  --line: #e2e8f0;              /* bordures fines */
-  --line-strong: #cbd5e1;       /* bordures des champs */
-  --track: #e2e8f0;             /* fond des barres de progression */
+  color-scheme: light;
+  --canvas: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eff1f5;
+  --ink: #101828;
+  --ink-soft: #344054;
+  --ink-muted: #5d6676;
+  --ink-faint: #98a2b3;
+  --line: #e4e7ec;
+  --line-strong: #c4cad4;
+  --track: #e8ebf0;
+  --grid: transparent;
 
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-ink: #1d4ed8;        /* liens */
-  --accent-muted: #93c5fd;      /* bouton principal désactivé */
+  --accent: #2459f0;
+  --accent-hover: #1a47cc;
+  --accent-ink: #1a47cc;
+  --accent-muted: #a9bdf7;
   --on-accent: #ffffff;
-  --ring: #93c5fd;
+  --ring: #2459f0;
+  --brand: #2459f0;
 
-  --danger: #dc2626;
-  --danger-ink: #991b1b;
-  --danger-soft: #fef2f2;
-  --danger-line: #fecaca;
-  --warning: #f59e0b;
-  --warning-ink: #78350f;
-  --warning-soft: #fffbeb;
-  --warning-line: #fde68a;
-  --success: #16a34a;
-  --success-ink: #166534;
-  --success-soft: #dcfce7;
-  --success-line: #bbf7d0;
-  --info-ink: #1e3a8a;
-  --info-soft: #eff6ff;
-  --info-line: #bfdbfe;
+  --danger: #b42318;
+  --danger-ink: #8c1d14;
+  --danger-soft: #fbeae7;
+  --danger-line: #efb8b1;
+  --warning: #b07d00;
+  --warning-ink: #6e4f00;
+  --warning-soft: #f8efcf;
+  --warning-line: #e6d08a;
+  --success: #2f7a3e;
+  --success-ink: #1f5c2c;
+  --success-soft: #e1f0e0;
+  --success-line: #b5d8b4;
+  --info-ink: #344054;
+  --info-soft: #eff1f5;
+  --info-line: #d5dae3;
 }
 
-/* Thème sombre : mêmes noms, autres valeurs. Contrastes vérifiés (texte ≥ 4,5:1). */
+/* Thème sombre : le vrai tirage bleu (cyanotype), traits clairs sur bleu de Prusse */
 .dark {
   color-scheme: dark;
-  --canvas: #020617;
-  --surface: #0f172a;
-  --surface-2: #1e293b;
-  --ink: #f1f5f9;
-  --ink-soft: #cbd5e1;
-  --ink-muted: #94a3b8;
-  --ink-faint: #64748b;
-  --line: #1e293b;
-  --line-strong: #334155;
-  --track: #1e293b;
+  --canvas: #0d0f13;
+  --surface: #15181e;
+  --surface-2: #1e222a;
+  --ink: #f2f4f7;
+  --ink-soft: #d0d5dd;
+  --ink-muted: #98a2b3;
+  --ink-faint: #667085;
+  --line: #272c35;
+  --line-strong: #3b4250;
+  --track: #232831;
+  --grid: transparent;
 
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-ink: #60a5fa;
-  --accent-muted: #1e3a8a;
-  --on-accent: #ffffff;
-  --ring: #1d4ed8;
+  --accent: #5b8cff;
+  --accent-hover: #7aa2ff;
+  --accent-ink: #84a9ff;
+  --accent-muted: #2a3f75;
+  --on-accent: #0b1020;
+  --ring: #84a9ff;
+  --brand: #5b8cff;
 
-  --danger: #ef4444;
-  --danger-ink: #fca5a5;
-  --danger-soft: rgb(127 29 29 / 0.35);
-  --danger-line: #7f1d1d;
-  --warning: #f59e0b;
-  --warning-ink: #fcd34d;
-  --warning-soft: rgb(120 53 15 / 0.35);
-  --warning-line: #78350f;
-  --success: #22c55e;
-  --success-ink: #86efac;
-  --success-soft: rgb(20 83 45 / 0.45);
-  --success-line: #14532d;
-  --info-ink: #93c5fd;
-  --info-soft: rgb(30 58 138 / 0.35);
-  --info-line: #1e3a8a;
+  --danger: #ff7f6e;
+  --danger-ink: #ffb4a8;
+  --danger-soft: rgb(255 127 110 / 0.16);
+  --danger-line: #7a3a33;
+  --warning: #f2c14e;
+  --warning-ink: #f6d88a;
+  --warning-soft: rgb(242 193 78 / 0.16);
+  --warning-line: #7a6120;
+  --success: #6fd08c;
+  --success-ink: #a6e6b8;
+  --success-soft: rgb(111 208 140 / 0.16);
+  --success-line: #2f6a43;
+  --info-ink: #d0d5dd;
+  --info-soft: #1e222a;
+  --info-line: #343b48;
+}
+
+html {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
   background-color: var(--canvas);
+  min-height: 100vh;
   color: var(--ink);
 }
 
-/* Passage doux d'un thème à l'autre, sauf si l'utilisateur préfère moins d'animations. */
+/* Titres : lettrage de plan, condensé */
+h1, h2, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Chiffres alignés en colonnes (tableaux, compteurs, risques) */
+.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); letter-spacing: -0.01em; }
+
+/* Petite étiquette de colonne ou de section */
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* Focus clavier : visible partout, jamais retiré */
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Mouvement : sobre (entrée d'un écran, remplissage d'une barre), seulement si l'utilisateur l'accepte. */
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes risk-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  body, header, section, article, table, input, select, textarea, dialog {
+  .page-enter { animation: page-in 200ms ease-out both; }
+  .risk-fill { transform-origin: left; animation: risk-fill 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  button, a { transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+
+  /* Passage doux d'un thème à l'autre */
+  body, header, aside, section, article, table, input, select, textarea, dialog {
     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
 }
+
+.risk-glow, .brand-dot { box-shadow: none; text-shadow: none; }
+.dimension { padding-bottom: 0; }

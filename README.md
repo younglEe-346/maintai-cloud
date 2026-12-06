@@ -76,9 +76,6 @@ npm test           # tests Vitest
 | `migrate` | met la base à jour (Alembic) puis s'arrête | — |
 | *(hors Docker)* `frontend/` | interface React (`npm run dev`) | http://localhost:5173 |
 
-> L'ancien tableau de bord Streamlit (`app_frontend.py`, service Docker `dashboard`, port 8501)
-> est encore dans le code mais n'est plus utilisé : il sera supprimé.
-
 ## Démarrage rapide
 
 **Prérequis** : Docker Desktop ; Node.js 20+ pour le front-end ; Python 3.11+ pour le
@@ -131,7 +128,7 @@ comparaison de 3 modèles, test sur 20 % jamais vus, seuil, modes de panne, cont
 | Partie | Nombre | Commande |
 |---|---|---|
 | Back-end (pytest) | 104 tests | `docker compose -p maintai --profile tools run --rm --build tests` |
-| Front-end (Vitest) | 63 tests | `npm test` dans `frontend/` |
+| Front-end (Vitest) | 76 tests | `npm test` dans `frontend/` |
 
 ```bash
 docker compose -p maintai --profile tools run --rm --build tests   # back-end
@@ -139,6 +136,7 @@ cd frontend && npm test                                            # front-end
 bash scripts/verifier.sh               # démarre tout puis lance les tests back-end dans Docker
 TESTS=local bash scripts/verifier.sh   # tests avec le venv local (moins de mémoire)
 ```
+Ces deux séries tournent aussi automatiquement à chaque push et pull request (GitHub Actions, `.github/workflows/ci.yml`).
 Les tests back-end utilisent une base séparée (`maintai_test`) : ils ne touchent jamais aux vraies données.
 
 ## API (principales routes, préfixe `/api/v1`)
@@ -177,12 +175,11 @@ migrations/    migrations Alembic (0001 à 0008)
 simulator/     simulateur multi-usines
 tests/         104 tests pytest (back-end)
 scripts/       verifier.sh (vérification complète), nouvelle_migration.sh
-docs/          EXPLICATIONS.md
+docs/          EXPLICATIONS.md (la vidéo de démo `demo-soutenance.mp4` est gardée hors de Git)
 frontend/      interface React + Vite + TypeScript + Tailwind
   src/pages/       écrans (connexion, machines, alertes, réglages, équipe, invitation, admin)
   src/components/  composants communs (boutons, graphique du risque, confirmation, thème)
   src/locales/     textes français et anglais
   src/__tests__/   tests Vitest
   src/api.ts       tous les appels à l'API
-app_frontend.py  ancien tableau de bord Streamlit (inutilisé, à supprimer)
 ```

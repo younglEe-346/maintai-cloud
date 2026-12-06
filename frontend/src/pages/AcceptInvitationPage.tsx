@@ -47,7 +47,7 @@ export default function AcceptInvitationPage({ token, onDone }: { token: string;
   return (
     <div className="mx-auto max-w-md px-4 py-10">
       <div className="mb-6 text-center">
-        <h1 className="text-2xl font-bold">{t("app.name")}</h1>
+        <h1 className="text-3xl font-semibold leading-tight">{t("app.name")}</h1>
         <p className="text-ink-muted">{t("invite.title")}</p>
       </div>
       <Card className="space-y-4 p-6">

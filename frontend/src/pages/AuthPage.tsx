@@ -6,6 +6,7 @@ import { ApiError } from "../api";
 import { useAuth } from "../auth";
 import { useI18n, type TranslationKey } from "../i18n";
 import { Button, ErrorBox, Field, Notice } from "../components/ui";
+import Brand from "../components/Brand";
 
 type Mode = "login" | "register";
 type Errors = Partial<Record<string, TranslationKey>>;
@@ -18,32 +19,50 @@ export default function AuthPage() {
   const [mode, setMode] = useState<Mode>("login");
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <div className="mb-6 text-center">
-        <h1 className="text-2xl font-bold">{t("app.name")}</h1>
-        <p className="text-ink-muted">{t("app.tagline")}</p>
-      </div>
+    <div className="page-enter mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl gap-10 px-4 pb-10 md:grid-cols-[1.05fr_1fr] md:items-center md:gap-16 md:px-8">
+      {/* Panneau de présentation : de vrais chiffres du modèle, pas de slogan creux */}
+      <aside className="hidden rounded-lg border border-line bg-panel p-10 text-on-panel md:block">
+        <Brand className="text-on-panel" />
+        <h1 className="mt-14 max-w-sm text-4xl font-semibold leading-[1.1]">{t("auth.panelTitle")}</h1>
+        <p className="mt-4 max-w-sm text-base text-on-panel/70">{t("auth.panelText")}</p>
+        <dl className="mt-12 space-y-6 border-t border-on-panel/15 pt-8">
+          {([1, 2, 3] as const).map((n) => (
+            <div key={n} className="grid grid-cols-[7.5rem_1fr] items-baseline gap-4">
+              <dt className="num text-lg font-medium text-brand-on-panel">{t(`auth.fact${n}Value`)}</dt>
+              <dd className="text-sm text-on-panel/70">{t(`auth.fact${n}Label`)}</dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
 
-      <div className="mb-4 grid grid-cols-2 rounded-lg bg-track p-1" role="tablist">
-        {(["login", "register"] as const).map((m) => (
-          <button
-            key={m}
-            role="tab"
-            aria-selected={mode === m}
-            onClick={() => setMode(m)}
-            className={`rounded-md py-2 text-sm font-medium ${mode === m ? "bg-surface text-ink shadow" : "text-ink-soft hover:text-ink"}`}
-          >
-            {t(m === "login" ? "auth.loginTab" : "auth.registerTab")}
-          </button>
-        ))}
-      </div>
+      <div className="mx-auto w-full max-w-md pt-6 md:pt-0">
+        <div className="mb-8 md:hidden">
+          <Brand />
+          <p className="mt-1 text-ink-muted">{t("app.tagline")}</p>
+        </div>
 
-      <div className="rounded-lg border border-line bg-surface p-6 shadow-sm">
-        {expired && mode === "login" && <div className="mb-4"><Notice tone="warning">{t("auth.sessionExpired")}</Notice></div>}
-        {mode === "login" ? <LoginForm /> : <RegisterForm />}
-      </div>
+        <div className="mb-5 flex gap-6 border-b border-line" role="tablist">
+          {(["login", "register"] as const).map((m) => (
+            <button
+              key={m}
+              role="tab"
+              aria-selected={mode === m}
+              onClick={() => setMode(m)}
+              className={`-mb-px border-b-2 pb-2.5 text-sm font-medium ${
+                mode === m ? "border-brand text-ink" : "border-transparent text-ink-muted hover:text-ink"}`}
+            >
+              {t(m === "login" ? "auth.loginTab" : "auth.registerTab")}
+            </button>
+          ))}
+        </div>
 
-      <p className="mt-4 text-center text-sm text-ink-muted">{t("auth.invited")}</p>
+        <div>
+          {expired && mode === "login" && <div className="mb-4"><Notice tone="warning">{t("auth.sessionExpired")}</Notice></div>}
+          {mode === "login" ? <LoginForm /> : <RegisterForm />}
+        </div>
+
+        <p className="mt-6 text-sm text-ink-muted">{t("auth.invited")}</p>
+      </div>
     </div>
   );
 }
